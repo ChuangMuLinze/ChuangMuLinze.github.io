@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6 个人分 1000 美元：Patchstack 的 npm 赏金到底值不值得打 — ChuangMuLinze</title>
+<meta name="description" content="Patchstack 把赏金扩到 npm，一小时四组实测零收获。算清盘口：6 人分 1000 美元，单人上限 500。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="6 个人分 1000 美元：Patchstack 的 npm 赏金到底值不值得打">
+<meta property="og:description" content="Patchstack 把赏金扩到 npm，一小时四组实测零收获。算清盘口：6 人分 1000 美元，单人上限 500。">
+<meta property="og:image" content="https://chuangmulinze.github.io/assets/og.png">
+<style>
+  :root{
+    --bg:#0a0e17; --panel:#111827; --line:#1f2937; --line-soft:#172033;
+    --text:#e5e7eb; --muted:#9ca3af; --dim:#6b7280;
+    --accent:#5eead4; --link:#a5b4fc;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,
+           "Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font:16px/1.78 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",
+         "Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:700px; margin:0 auto; padding:0 24px 100px}
+  .rule{height:3px; background:var(--accent); opacity:.85}
+
+  .back{
+    display:inline-block; margin:40px 0 0; font:12.5px/1 var(--mono);
+    color:var(--dim); text-decoration:none; letter-spacing:.02em;
+  }
+  .back:hover{color:var(--accent)}
+
+  header{padding:28px 0 0}
+  h1{font-size:34px; line-height:1.22; margin:0 0 18px;
+     letter-spacing:-.022em; font-weight:650}
+  .meta{
+    font:12.5px/1.7 var(--mono); color:var(--dim);
+    padding-bottom:22px; border-bottom:1px solid var(--line);
+    display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center;
+  }
+  .meta .dot{width:4px;height:4px;border-radius:50%;background:#374151}
+
+  article{padding-top:30px}
+  article h2{
+    font-size:22px; line-height:1.35; margin:44px 0 16px;
+    letter-spacing:-.015em; font-weight:640;
+    padding-bottom:10px; border-bottom:1px solid var(--line-soft);
+  }
+  article h3{font-size:17.5px; margin:32px 0 12px; font-weight:640; color:#dbeafe}
+  article p{margin:0 0 18px; color:#c5cbd5}
+  article strong{color:#fff; font-weight:640}
+  article em{color:var(--muted)}
+  article a{color:var(--link); text-decoration:none; border-bottom:1px solid #a5b4fc33}
+  article a:hover{border-bottom-color:var(--link)}
+
+  article ul,article ol{margin:0 0 18px; padding-left:22px; color:#c5cbd5}
+  article li{margin-bottom:8px}
+  article li::marker{color:var(--dim)}
+
+  article blockquote{
+    margin:0 0 20px; padding:2px 0 2px 18px;
+    border-left:2px solid #2dd4bf55; color:#9ca3af; font-size:15px;
+  }
+  article blockquote p{margin:0 0 10px; color:#9ca3af}
+  article blockquote p:last-child{margin-bottom:0}
+
+  article code{
+    font:13.5px/1.5 var(--mono); background:#0b111d; color:#93c5fd;
+    padding:2px 5px; border-radius:4px; border:1px solid #1b2436;
+    word-break:break-word;
+  }
+  article pre{
+    background:#0b111d; border:1px solid var(--line-soft); border-radius:10px;
+    padding:16px 18px; overflow-x:auto; margin:0 0 22px;
+    -webkit-overflow-scrolling:touch;
+  }
+  article pre code{
+    background:none; border:none; padding:0; color:#9ecbff;
+    font-size:12.5px; line-height:1.7; white-space:pre;
+  }
+
+  article table{
+    width:100%; border-collapse:collapse; margin:0 0 22px;
+    font-size:14px; display:block; overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  article th,article td{
+    border:1px solid var(--line); padding:9px 12px;
+    text-align:left; vertical-align:top;
+  }
+  article th{background:#131c2e; color:#dbeafe; font-weight:600; white-space:nowrap}
+  article td{color:#b7bec9}
+
+  article hr{
+    border:none; border-top:1px solid var(--line);
+    margin:40px 0; height:0;
+  }
+
+  footer{
+    margin-top:64px; padding-top:22px; border-top:1px solid var(--line);
+    display:flex; flex-wrap:wrap; gap:14px; justify-content:space-between;
+    font:12px/1.6 var(--mono); color:var(--dim);
+  }
+  footer a{color:var(--link); text-decoration:none}
+  footer a:hover{text-decoration:underline}
+
+  @media (max-width:480px){
+    h1{font-size:27px}
+    article h2{font-size:19.5px}
+    .wrap{padding:0 18px 80px}
+    article table{font-size:13px}
+  }
+</style>
+</head>
+<body>
+<div class="rule"></div>
+<div class="wrap">
+
+  <a class="back" href="../index.html">← 返回</a>
+
+  <header>
+    <h1>6 个人分 1000 美元：Patchstack 的 npm 赏金到底值不值得打</h1>
+    <div class="meta">
+      <span>2026-12-06</span>
+      <span class="dot"></span>
+      <span>约 3000 字</span>
+      <span class="dot"></span>
+      <span>安全 / npm / AI</span>
+    </div>
+  </header>
+
+  <article>
+<blockquote>
+<p>查证日期 2026-12-06。金额与规则条文来自 Patchstack 官方页面，环境数据为当场实测，无估值。</p>
+</blockquote>
+<p>2026 年 12 月 1 日，Patchstack 把 bug bounty 的范围从 WordPress 扩到了 JavaScript / npm，列了一百多个包，从 <code>express</code>、<code>qs</code>、<code>jsonwebtoken</code> 一直到 <code>dompurify</code>、<code>pdfjs-dist</code>。</p>
+<p>我花了一小时，做了四组实测，<strong>一个漏洞都没找到</strong>。</p>
+<p>这篇文章不是成果展示，是市场摸底。结论先放这：<strong>如果你打算靠这个赚钱，先看完第一节再决定要不要动手。</strong></p>
+<hr>
+<h2>一、先看盘口：6 个人、1000 美元、1 份有效报告</h2>
+<p>官方 npm 排行榜页面的原文：</p>
+<blockquote>
+<p>WordPress and JavaScript / npm share a $10,000 monthly bounty budget. The December npm allocation is <strong>$1,000</strong>. Patchstack awards npm AXP after validating eligible reports submitted during the month. Payouts are based on each researcher's share of npm AXP, reduced by their <strong>npm rejection rate</strong> and <strong>capped at $500 per researcher</strong>.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>WordPress + npm 共享总池</td>
+<td>$10,000 / 月</td>
+</tr>
+<tr>
+<td><strong>12 月 npm 实际分到</strong></td>
+<td><strong>$1,000</strong></td>
+</tr>
+<tr>
+<td><strong>单人上限</strong></td>
+<td><strong>$500 / 月</strong></td>
+</tr>
+<tr>
+<td>榜上人数</td>
+<td>6</td>
+</tr>
+<tr>
+<td>本月已验证报告</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p><strong>这个数字和"$10,000 总池"给人的第一印象差了一个数量级</strong>，很多二手信息只转发前半句。</p>
+<p>也就是说：你一个人把整个 npm 榜清空，一个月也就 $500（约 ¥3,600）。</p>
+<p>奖金计算里还有两个乘法：分钱按贡献比例而不是漏洞个数；拒绝率直接从奖金里扣，规则 18.6 的例子是 9 份通过 + 1 份被拒 = 拒绝率 10%，奖金减 10%。</p>
+<p>所以正确的预期不是"找到一个洞赚多少"，而是"<strong>在这个盘子里，我的报告能不能让拒绝率为零</strong>"。</p>
+<hr>
+<h2>二、劝退人的不是金额，是那张"死亡清单"</h2>
+<p>规则 4.11 到 4.16 是 npm 专属的拒收条件。按底层逻辑重排之后，它们不是道德判断，<strong>是 CVSS 公式倒推出来的过滤器</strong>。</p>
+<p>CVSS 就三个维度：谁能打（PR）、好不好打（AC）、打坏什么（C/I/A）。任何一项在公式里吃亏的类别，都被系统性踢掉了。</p>
+<h3>2.1 无法稳定复现的，一律不要</h3>
+<p>规则 4.12 排除任何 AC:H。规则 4.15 排除任何 DoS，包括 ReDoS、内存耗尽、崩溃，还有时序侧信道和没有实际利用的弱随机数。</p>
+<p>原因很实际：triage 要亲手复现每一份报告。压测、万次采样这类事成本高、误报高。</p>
+<h3>2.2 "你自己把开关打开了"的，一律不要</h3>
+<p>规则 4.11 排除一长串：</p>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>喂给文档标注 unsafe/raw 的 API</td>
+<td>Prisma <code>$queryRawUnsafe</code>、Drizzle <code>sql.raw()</code>、postgres <code>sql.unsafe()</code>、<code>dangerouslySetInnerHTML</code>、<code>rehype-raw</code>、jspdf <code>addJS()</code></td>
+</tr>
+<tr>
+<td>开发者主动开的不安全选项</td>
+<td><code>mermaid securityLevel: 'loose'</code>、<code>katex trust: true</code>、<code>sanitize-html allowVulnerableTags</code></td>
+</tr>
+<tr>
+<td>应用自己的问题</td>
+<td>路由/接口缺鉴权、自选弱密钥、泄露的 key、Supabase RLS 配错</td>
+</tr>
+</tbody>
+</table>
+<p>这条的底层是契约：库同时提供了安全 API 和不安全 API，你选了不安全那条，库里那个函数并没有坏。</p>
+<p>最容易被误判的是 SSRF。规则写得很明确：</p>
+<blockquote>
+<p>一个 HTTP 客户端请求了你给它的 URL，不算 SSRF。</p>
+</blockquote>
+<p>SSRF 的定义是"本该拦住的目标被绕过了"，不是"给了 URL 就去请求"。客户端干的就是这件事。</p>
+<h3>2.3 分数不够的，一律不要</h3>
+<p>规则 4.13 排除没有安全影响的泄露（版本号、堆栈、内网路径）。规则 4.14 排除缺安全头、缺限流、缺 cookie 标志、CSRF 防护（库从没承诺过）、开放重定向、点击劫持。规则 4.15 排除没有完整端到端利用链的原型污染。规则 4.16 排除只监听 localhost 的 dev server 和"不是你自己拥有的服务"。</p>
+<h3>2.4 还有一条最容易踩的</h3>
+<p>规则 3.13：</p>
+<blockquote>
+<p>The package must be used as described in its official documentation, with default settings or settings explicitly documented as safe for untrusted input.</p>
+</blockquote>
+<p>按文档用、用默认配置。这条后面废掉了我一个方向。</p>
+<hr>
+<h2>三、四组实测：全部关闭</h2>
+<p>四组脚本的时间戳从 14:29:09 到 14:48:18，<strong>十九分钟。</strong></p>
+<p>这一小时里其余时间花在读规则、读 README 的 Security 小节、以及反复核对"这是不是我自己骗自己"。这个比例后面有用。</p>
+<h3>3.1 幽灵依赖扫描：234 个包次，0 命中</h3>
+<p><strong>想法</strong>：规则 3.15 明确接受"文档里提到、但任何人都能注册的包名"（依赖混淆）。如果某个热门包的 README 里写着 <code>require('some-pkg')</code>，而 <code>some-pkg</code> 在 npm 上没人占用，那就是一条。</p>
+<p><strong>做法</strong>：抓 registry 的 README，提取代码块里的裸模块名，滤掉 node 内置模块、包自身、已有依赖、同段声明过的变量，剩下逐个 HEAD 请求看是否 404。</p>
+<p>三轮下来 234 个包次，命中 2 个，<strong>核实后 2 个都是假阳性</strong>。</p>
+<p>第一个来自 axios，脚本认为 <code>customFetchModule</code> 是个未注册的包：</p>
+<pre><code class="language-js">// axios README 里被误判成包名的东西
+customFetchModule
+</code></pre>
+<p>它出现在示例代码的参数位置，是个变量名。</p>
+<p>第二个来自 follow-redirects：</p>
+<pre><code class="language-js">const { http, https } = require('follow-redirects').wrap({
+  http: require('your-custom-http'),   // ← 让你填自己的模块
+  https: require('your-custom-https'),
+});
+</code></pre>
+<p><code>your-custom-http</code> 是文档留的占位名，意思是"这里放你自己的实现"。</p>
+<p><strong>这两个直接交上去，就是两份假报告。</strong></p>
+<h3>3.2 content-disposition 差分 fuzz：40 万条，零差异</h3>
+<p><strong>想法</strong>：<code>content-disposition</code> 3.x 是为性能重写的版本（手写字符扫描替代正则）。重写的解析器是经典 bug 温床。</p>
+<p><strong>做法</strong>：装一份旧的 <code>0.5.4</code> 当 oracle，用分隔符、引号、反斜杠、<code>filename*</code>、RFC 5987 编码片段随机拼出 40 万条头值，对比两版 <code>parse()</code> 的输出。</p>
+<pre><code>compared 78827 diffs 0
+</code></pre>
+<p>注意这个数字：40 万条里大部分会让一方或双方抛异常，那不算差异。<strong>双方都能成功解析的 7.8 万条上，行为完全一致。</strong></p>
+<p>顺便测了输出方向的 CRLF 注入：</p>
+<pre><code class="language-js">create('a\r\nX-Injected: 1')
+// =&gt; attachment; filename=&quot;a??X-Injected: 1&quot;; filename*=UTF-8''a%0D%0AX-Injected%3A%201
+</code></pre>
+<p>CR/LF 在 ASCII 回退里被替换成 <code>?</code>，在 <code>filename*</code> 里被百分号编码。NUL、U+2028、U+0085 同样处理。<strong>注入不进去。</strong></p>
+<h3>3.3 mammoth：它的文档先免责了</h3>
+<p><strong>想法</strong>：<code>mammoth</code> 把 docx 转成 HTML。如果输出有未转义的点，就是"页面一打开就执行"的存储型 XSS——正好是规则里少数还收的类别。</p>
+<p><strong>做法</strong>：用 Python 手搓一个最小 docx（<code>[Content_Types].xml</code> + <code>document.xml</code> + 关系文件），把超链接指向 <code>javascript:</code>，然后转换。</p>
+<pre><code class="language-html">&lt;p&gt;&lt;a href=&quot;javascript:alert(document.domain)&quot;&gt;CLICK&lt;/a&gt;&lt;/p&gt;
+</code></pre>
+<p><strong>看起来是一条。</strong> 但 README 的 Security 一节写着：</p>
+<blockquote>
+<p>Mammoth performs no sanitisation of the source document… Source documents can contain links with <code>javascript:</code> targets. If, for instance, you allow users to upload source documents, automatically convert the document into HTML, and embed the HTML into your website without sanitisation, this may create links that can execute arbitrary JavaScript when clicked.</p>
+</blockquote>
+<p><strong>它把这个场景原原本本写在文档里了。</strong></p>
+<p>按规则 3.13（按文档描述使用）和 4.11（预期功能不算漏洞），这是文档化行为，交了会被拒。</p>
+<p>它唯一做出承诺的地方是"默认禁止读取文档外部的文件"。实现是这样的：</p>
+<pre><code class="language-js">function Files(options) {
+    if (!options.externalFileAccess) {
+        return {
+            read: function(uri) {
+                return promises.reject(new Error(&quot;...external file access is disabled&quot;));
+            }
+        };
+    }
+    // ...
+}
+</code></pre>
+<p><strong>开关关掉时返回的是一个永远 reject 的桩，构造上根本没有文件系统路径可走。</strong></p>
+<p>顺手也测了 <code>@xmldom/xmldom</code> 和 <code>fast-xml-parser</code> 的 XXE 与十亿笑声：前者不解析外部实体，后者直接抛 <code>External entities are not supported</code>。</p>
+<h3>3.4 cookie v2：检测器骗了我三次</h3>
+<p><strong>想法</strong>：<code>cookie</code> 2.x 是重写版（导出从 <code>serialize</code> 改成 <code>stringifyCookie</code> / <code>stringifySetCookie</code>）。头部值构造器如果校验不全，就能注入 CRLF。</p>
+<p><strong>做法</strong>：把 CRLF、分号、引号塞进 name、value、path、domain 四个位置，看返回值里有没有裸的 <code>\r\n</code>。</p>
+<p>跑完全部用例，屏幕上跳出三行带 <code>&lt;&lt;&lt; INJECT</code> 的结果。<strong>检测器认为发现了三个注入点。</strong></p>
+<p>去看具体输出：</p>
+<pre><code>CK.name   &quot;a\r\nX: 1&quot;     =&gt; THROW cookie name is invalid: a\r\nX: 1      &lt;&lt;&lt; INJECT
+CK.path   &quot;/\r\nX: 1&quot;     =&gt; THROW cookie path is invalid: /\r\nX: 1      &lt;&lt;&lt; INJECT
+CK.domain &quot;a.com\r\nX: 1&quot; =&gt; THROW cookie domain is invalid: a.com\r\nX: 1 &lt;&lt;&lt; INJECT
+</code></pre>
+<p><strong>三个都是抛异常。</strong> 检测器用正则判断"输出里有没有裸 CRLF"，但它匹配到的是<strong>错误消息里回显的输入原文</strong>。</p>
+<p>真实返回值：</p>
+<pre><code>CK.value &quot;a\r\nX: 1&quot;  =&gt; n=a%0D%0AX%3A%201
+</code></pre>
+<p>name、path、domain 走白名单正则校验，value 走百分号编码。<strong>三条全是假阳性。</strong></p>
+<p><strong>这三个检测器是 AI 写的。也就是说，AI 写的扫描器报了三个不存在的漏洞，还差点被当成发现。</strong></p>
+<p>如果信了它，接下来是：三份假报告、一份都过不了验证、拒绝率 100%、按规则 6.4 样本满 10 份后冻结一个月、按 6.7 幻觉报告再冻一周。</p>
+<p><strong>扫描器只能用来筛，不能用来下结论。</strong></p>
+<hr>
+<h2>四、这台手机的边界</h2>
+<p>以上全部跑在 Android proot / aarch64 / Node v24.22.1 上。环境是当场采集的：Android 14、内核 6.1.145、8 核、11 GB 内存（已用 7.7 GB，swap 吃掉 6.3 GB）、<code>CapEff</code> 全 0。</p>
+<p><strong>算力不是瓶颈。</strong> 40 万条 fuzz 跑了 1.7 秒，3000 万次循环 243 ms。这个量级的实验，手机完全够用。</p>
+<p><strong>代价在别处，三处。</strong></p>
+<table>
+<thead>
+<tr>
+<th>限制</th>
+<th>实测</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>spawn 慢 5–10 倍</td>
+<td>连续 50 次 <code>execFileSync('/bin/echo')</code> 共 483 ms，每次约 9.7 ms（普通 Linux 为 1–2 ms）。proot 每次 fork+exec 都走 ptrace，<code>npm install</code> 慢是这个原因，不是磁盘</td>
+</tr>
+<tr>
+<td>文件 IO 够用</td>
+<td>写 3000 个小文件 119 ms，读 57 ms</td>
+</tr>
+<tr>
+<td>没有 capability</td>
+<td><code>unshare -n</code> 报 Operation not permitted（起不了网络命名空间）、<code>mount -t tmpfs</code> 报 permission denied（起不了容器）、没有 iptables、没有 ping（raw socket 需权限）</td>
+</tr>
+</tbody>
+</table>
+<p>第三条最要紧：<strong>可以跑测试代码，但没法把不可信代码关进笼子。</strong> 想真正验证 XXE 或反序列化 payload，要么它老实待在同一进程里跑，要么就不做。这一轮的实验集中在"解析器差分"和"字符串注入"，本质上都是不需要外部网络、不需要起进程的类型。有些方向不是判断打不动，是这台机器上没有条件做。</p>
+<p>顺带推翻一个偏见：<code>better-sqlite3</code> 和 <code>canvas</code> 都有 aarch64 prebuild，装完直接能用。真正会卡住的是没有 prebuild、必须现场编译的包——这台机器没有 gcc、没有 make，只有 python3，那种包装到一半就会失败。</p>
+<p><strong>存储有两处限制。</strong> <code>/sdcard</code> 是 FUSE 挂载，大小写不敏感（写 <code>_CASE_TEST</code>，用 <code>_case_test</code> 能读到）。文件名里的 <code>?</code> 和 <code>:</code> 会被直接拒绝（Operation not permitted），payload 原文想当文件名落盘，得先编码。</p>
+<p>热这块没测出结论：20 秒持续压测后单次循环 148 ms，比冷启动的 166 ms 还快，没观察到降频。但 20 秒太短，说明不了长时间跑没问题，这一条不下判断。</p>
+<hr>
+<h2>五、三条可以复用的方法</h2>
+<h3>5.1 差分测试：拿旧版本当 oracle</h3>
+<p>目标库"重写过"时，旧版本是天然的正确性参照。同样输入喂两版，任何行为差异都是可疑点。</p>
+<p>坑在于必须先滤掉"一方抛异常"的情况，否则噪音淹掉信号。这轮 40 万条里只留下 7.8 万条有效对比。</p>
+<h3>5.2 先读免责声明，再读代码</h3>
+<p><code>mammoth</code> 那组的教训：<strong>在花两个小时构造 docx 之前，先花五分钟看 README 的 Security 小节。</strong></p>
+<p>维护者把已知风险写进文档，就等于把这条从"漏洞"降级成了"约定"。这在赏金规则里几乎总是致命的。</p>
+<h3>5.3 让检测器自证</h3>
+<p>3.4 那组是全文最重要的部分：<strong>自动化脚本报了三个不存在的漏洞，而且开局就信了。</strong></p>
+<p>原因是它把"错误消息里包含输入"当成了"输出被注入"。现在加的规矩是：每个"发现"都必须同时打印<strong>反面的证明</strong>——不能只打印"这里有注入"，要同时打印"如果没有注入，输出应该长什么样"。这次能抓住假阳性，就是因为多打了一行真实返回值，一眼看出里面只有 <code>%0D%0A</code>。</p>
+<hr>
+<h2>六、结论：钱在"核实"，不在"发现"</h2>
+<p>四组实验没有找到漏洞，但这不重要。重要的是它反映的趋势。</p>
+<table>
+<thead>
+<tr>
+<th>事件</th>
+<th>时间</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Google OSS VRP 停止接收"产品漏洞"报告</td>
+<td>2026-10-01</td>
+<td>官方说明：AI 生成报告泛滥，一部分是幻觉，一部分是真实但无安全影响的代码错误</td>
+</tr>
+<tr>
+<td>curl 关闭整个 bug bounty 计划</td>
+<td>2026-01-31 正式结束</td>
+<td>Daniel Stenberg：AI slop 让安全团队无法承受。仅 2026 年初，一周内就收到 7 份报告，没有一份是安全漏洞</td>
+</tr>
+<tr>
+<td>GitHub 削减公开赏金、抬高门槛</td>
+<td>—</td>
+<td>同上</td>
+</tr>
+</tbody>
+</table>
+<p>Google 没有停止为安全付钱，它把入口换成了两样：</p>
+<ul>
+<li><strong>供应链报告</strong>：$500（OT2 项目）起，旗舰项目最高 $31,337；</li>
+<li><strong>Patch Rewards</strong>：据 It's FOSS 报道为 $100–$15,000，<strong>只付给合并后在项目里存活满一个月、没有被回退的补丁</strong>（官方规则页正文我没能读到，这条标注为二手来源）。</li>
+</ul>
+<p>这两个的共同点：<strong>都不奖励"发现"，只奖励"已验证的结果"。</strong></p>
+<p>Patchstack 的规则 6.8 在说同一件事：</p>
+<blockquote>
+<p>The use of AI tools in vulnerability research and report preparation is permitted. Researchers remain responsible for the accuracy, validity, and reproducibility of their submissions, regardless of the tools used.</p>
+</blockquote>
+<p><strong>工具自由，责任在你。</strong></p>
+<p>所以结论不是"别打赏金"，而是：</p>
+<blockquote>
+<p>AI 把"生产一份看起来对的报告"的成本打到了接近零，但没有让"发现它是错的"成本下降一分。于是市场里的稀缺品从"能发现漏洞的人"，变成了"<strong>能让自己的话被相信的人</strong>"。</p>
+</blockquote>
+<p>那十九分钟里，真正花时间的部分没有一分钟是在生成候选。</p>
+<p>对新手来说这意味着入门变难了（所有人都会默认你是噪音），但天花板没降（能通过验证的报告，单份价值在上升）。</p>
+<p>回到标题的问题：<strong>Patchstack 的 npm 赏金值不值得打？</strong></p>
+<p><strong>作为练手，值得；作为收入来源，不值得。</strong> 单人月上限 $500，而目标清单里全是被全世界审计过无数遍的包。真正适合它的用法，是把它当成一份"有明确验收标准的练习题"——你提交的每一份报告，都会得到一份带规则条文编号的拒收理由。</p>
+<p>在别的地方，这种反馈是要花钱买的。</p>
+<hr>
+<p><em>实测脚本在 <code>/root/workspace/npm-audit</code>，环境数据为 2026-12-06 现场采集。金额与规则条款查证于同日，可能变化，以官方页面为准。</em></p>
+<p><em>AI 使用说明：本文由人提出方向与止损标准，实测脚本与初稿由 AI 撰写，所有数据均在本机复现过，结论经人核对。</em></p>
+  </article>
+
+  <footer>
+    <span>2026 · ChuangMuLinze</span>
+    <a href="../index.html">全部文章</a>
+  </footer>
+
+</div>
+</body>
+</html>
